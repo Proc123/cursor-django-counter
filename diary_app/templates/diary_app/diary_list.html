@@ -1,0 +1,132 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}日記一覧 - 個人日記{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-journal-text"></i> 日記一覧</h2>
+    <div class="d-flex gap-2">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="bi bi-printer"></i> 画面を印刷
+        </button>
+        <a href="{% url 'diary_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 新規作成
+        </a>
+    </div>
+</div>
+
+<!-- 検索フォーム -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-8">
+                <input type="text" class="form-control" name="q" value="{{ search_query }}" 
+                       placeholder="タイトルまたは本文で検索...">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-search"></i> 検索
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 日付範囲フィルタ（印刷前に絞り込む用） -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'diary_list' %}" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="start" class="form-label">開始日</label>
+                <input type="date" id="start" name="start" class="form-control" value="{{ start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label for="end" class="form-label">終了日</label>
+                <input type="date" id="end" name="end" class="form-control" value="{{ end_date }}">
+            </div>
+            <div class="col-md-3 d-grid gap-2">
+                <button type="submit" class="btn btn-outline-secondary">
+                    <i class="bi bi-funnel"></i> この期間で絞り込み
+                </button>
+            </div>
+            <div class="col-md-3 d-grid gap-2">
+                <a href="{% url 'diary_list' %}" class="btn btn-outline-dark">
+                    <i class="bi bi-x-circle"></i> 条件をクリア
+                </a>
+            </div>
+        </form>
+        <small class="text-muted d-block mt-2">
+            ※ 画面で期間を絞り込んでから、「画面を印刷」ボタンやブラウザの印刷機能でプリントアウトしてください。
+        </small>
+    </div>
+</div>
+
+<!-- 日記一覧 -->
+{% if diaries %}
+    <div class="row">
+        {% for diary in diaries %}
+            <div class="col-md-6 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <a href="{% url 'diary_detail' diary.pk %}" class="text-decoration-none">
+                                {{ diary.title }}
+                            </a>
+                        </h5>
+                        {% if diary.category %}
+                            <div class="mb-2">
+                                <a href="?category={{ diary.category }}" class="badge bg-primary text-decoration-none">
+                                    <i class="bi bi-folder"></i> {{ diary.get_category_display }}
+                                </a>
+                            </div>
+                        {% endif %}
+                        <p class="card-text text-muted">
+                            {{ diary.content|truncatewords:30 }}
+                        </p>
+                        {% if diary.get_tags_list %}
+                            <div class="mb-2">
+                                {% for tag in diary.get_tags_list %}
+                                    <a href="?tag={{ tag }}" class="badge bg-secondary text-decoration-none">
+                                        <i class="bi bi-tag"></i> {{ tag }}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="small text-muted">
+                            <i class="bi bi-calendar"></i> {{ diary.entry_date|date:"Y年m月d日" }}
+                            {% if diary.wake_up_time %}
+                                | <i class="bi bi-sunrise"></i> {{ diary.wake_up_time|time:"H:i" }}
+                            {% endif %}
+                            {% if diary.bed_time %}
+                                | <i class="bi bi-moon-stars"></i> {{ diary.bed_time|time:"H:i" }}
+                            {% endif %}
+                            {% if diary.wake_up_time %}
+                                | <i class="bi bi-clock"></i> 睡眠: {{ diary.get_sleep_duration_display }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <a href="{% url 'diary_detail' diary.pk %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-eye"></i> 詳細
+                        </a>
+                        <a href="{% url 'diary_edit' diary.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-pencil"></i> 編集
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center">
+        <i class="bi bi-info-circle"></i> 
+        {% if search_query %}
+            検索結果がありません。
+        {% else %}
+            まだ日記がありません。<a href="{% url 'diary_create' %}">最初の日記を作成</a>してみましょう。
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
+
+

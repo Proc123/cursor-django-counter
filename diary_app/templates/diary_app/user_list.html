@@ -1,0 +1,84 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}登録者一覧 - 個人日記{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-people"></i> 登録者一覧</h2>
+    {% if user.is_authenticated %}
+        <a href="{% url 'diary_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 日記一覧に戻る
+        </a>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if users %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th><i class="bi bi-person"></i> ユーザー名</th>
+                            <th><i class="bi bi-calendar-plus"></i> 登録日</th>
+                            <th><i class="bi bi-journal-text"></i> 日記数</th>
+                            <th><i class="bi bi-clock-history"></i> 最終ログイン</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user_obj in users %}
+                            <tr>
+                                <td>
+                                    <strong>{{ user_obj.username }}</strong>
+                                    {% if user_obj == user %}
+                                        <span class="badge bg-primary">あなた</span>
+                                    {% endif %}
+                                    {% if user_obj.is_superuser %}
+                                        <span class="badge bg-danger">管理者</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user_obj.date_joined|date:"Y年m月d日 H:i" }}</td>
+                                <td>
+                                    <span class="badge bg-info">
+                                        {{ user_obj.diary_count }}件
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if user_obj.last_login %}
+                                        {{ user_obj.last_login|date:"Y年m月d日 H:i" }}
+                                    {% else %}
+                                        <span class="text-muted">未ログイン</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="mt-3 text-muted">
+                <small>
+                    <i class="bi bi-info-circle"></i> 
+                    合計 {{ users|length }}名のユーザーが登録されています
+                </small>
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <i class="bi bi-info-circle"></i> 
+                登録されているユーザーがいません。
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+

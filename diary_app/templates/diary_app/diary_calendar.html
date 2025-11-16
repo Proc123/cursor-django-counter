@@ -1,0 +1,85 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}日付を選択 - 個人日記{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-calendar-check"></i> 日記を作成する日付を選択</h4>
+            </div>
+            <div class="card-body">
+                <div class="mb-4 text-center">
+                    <label for="date-select" class="form-label">
+                        <strong>日付を選択してください</strong>
+                    </label>
+                    <input type="date" 
+                           id="date-select" 
+                           class="form-control form-control-lg" 
+                           value="{% now 'Y-m-d' %}"
+                           onchange="selectDate(this.value)">
+                    <small class="form-text text-muted mt-2 d-block">
+                        カレンダーから日付を選択するか、日付を直接入力してください
+                    </small>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{% url 'diary_list' %}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> 一覧に戻る
+                    </a>
+                    <button type="button" class="btn btn-primary" onclick="proceedToForm()">
+                        <i class="bi bi-arrow-right"></i> この日付で作成
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 既存の日記がある日付の表示 -->
+        {% if existing_dates %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-calendar-event"></i> 既に日記がある日付</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for date in existing_dates %}
+                            <div class="col-md-3 mb-2">
+                                <a href="{% url 'diary_create' %}?date={{ date|date:'Y-m-d' }}" 
+                                   class="btn btn-outline-primary btn-sm w-100">
+                                    {{ date|date:"Y年m月d日" }}
+                                </a>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <small class="text-muted">
+                        ※ 既存の日記がある日付を選択すると、その日付で新しい日記を作成できます
+                    </small>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function selectDate(date) {
+    // 日付が選択されたら自動的にフォームに進む
+    if (date) {
+        window.location.href = "{% url 'diary_create' %}?date=" + date;
+    }
+}
+
+function proceedToForm() {
+    const dateInput = document.getElementById('date-select');
+    if (dateInput.value) {
+        window.location.href = "{% url 'diary_create' %}?date=" + dateInput.value;
+    } else {
+        alert('日付を選択してください');
+    }
+}
+</script>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>日記一覧 印刷用</title>
+    <style>
+        body {
+            font-family: "NotoSansJP", sans-serif;
+            font-size: 12px;
+        }
+        h1 { font-size: 18px; margin-bottom: 4px; }
+        h2 { font-size: 14px; margin-top: 0; color: #555; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th, td { border: 1px solid #999; padding: 4px; vertical-align: top; }
+        th { background-color: #eee; }
+        .meta { font-size: 11px; color: #555; }
+    </style>
+</head>
+<body>
+    <h1>日記一覧</h1>
+    <h2>{{ period_label }}</h2>
+    <p class="meta">ユーザー: {{ user.username }}</p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>日付</th>
+                <th>タイトル</th>
+                <th>カテゴリ</th>
+                <th>起床/就寝</th>
+                <th>睡眠時間</th>
+                <th>本文（抜粋）</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for diary in diaries %}
+                <tr>
+                    <td>{{ diary.entry_date|date:"Y-m-d" }}</td>
+                    <td>{{ diary.title }}</td>
+                    <td>{% if diary.category %}{{ diary.get_category_display }}{% endif %}</td>
+                    <td>
+                        {% if diary.wake_up_time %}起床: {{ diary.wake_up_time|time:"H:i" }}{% endif %}
+                        {% if diary.bed_time %}<br>就寝: {{ diary.bed_time|time:"H:i" }}{% endif %}
+                    </td>
+                    <td>{{ diary.get_sleep_duration_display }}</td>
+                    <td>{{ diary.content|truncatewords:30 }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
+
+

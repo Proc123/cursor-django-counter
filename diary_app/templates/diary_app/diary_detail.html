@@ -1,0 +1,81 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}{{ diary.title }} - 個人日記{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">{{ diary.title }}</h3>
+        <div>
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" onclick="window.print()">
+                <i class="bi bi-printer"></i> 印刷
+            </button>
+            <a href="{% url 'diary_edit' diary.pk %}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-pencil"></i> 編集
+            </a>
+            <a href="{% url 'diary_delete' diary.pk %}" class="btn btn-sm btn-outline-danger">
+                <i class="bi bi-trash"></i> 削除
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <small class="text-muted">
+                <i class="bi bi-calendar"></i> 日付: {{ diary.entry_date|date:"Y年m月d日" }}
+                | <i class="bi bi-calendar-plus"></i> 作成: {{ diary.created_at|date:"Y年m月d日 H:i" }}
+                {% if diary.updated_at != diary.created_at %}
+                    | <i class="bi bi-calendar-check"></i> 更新: {{ diary.updated_at|date:"Y年m月d日 H:i" }}
+                {% endif %}
+            </small>
+        </div>
+        {% if diary.category %}
+            <div class="mb-3">
+                <a href="{% url 'diary_list' %}?category={{ diary.category }}" class="badge bg-primary text-decoration-none">
+                    <i class="bi bi-folder"></i> カテゴリ: {{ diary.get_category_display }}
+                </a>
+            </div>
+        {% endif %}
+        {% if diary.wake_up_time or diary.bed_time %}
+            <div class="mb-3">
+                <span class="badge bg-info text-dark">
+                    <i class="bi bi-sunrise"></i>
+                    起床: {% if diary.wake_up_time %}{{ diary.wake_up_time|time:"H:i" }}{% else %}-{% endif %}
+                </span>
+                <span class="badge bg-secondary ms-2">
+                    <i class="bi bi-moon-stars"></i>
+                    就寝: {% if diary.bed_time %}{{ diary.bed_time|time:"H:i" }}{% else %}-{% endif %}
+                </span>
+                {% if diary.wake_up_time %}
+                    <span class="badge {% if diary.get_sleep_duration %}bg-success{% else %}bg-warning text-dark{% endif %} ms-2">
+                        <i class="bi bi-clock"></i>
+                        睡眠時間: {{ diary.get_sleep_duration_display }}
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+        
+        {% if diary.get_tags_list %}
+            <div class="mb-3">
+                <strong>タグ:</strong>
+                {% for tag in diary.get_tags_list %}
+                    <a href="{% url 'diary_list' %}?tag={{ tag }}" class="badge bg-secondary text-decoration-none">
+                        <i class="bi bi-tag"></i> {{ tag }}
+                    </a>
+                {% endfor %}
+            </div>
+        {% endif %}
+        
+        <hr>
+        <div class="content">
+            {{ diary.content|linebreaks }}
+        </div>
+    </div>
+    <div class="card-footer">
+        <a href="{% url 'diary_list' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> 一覧に戻る
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+

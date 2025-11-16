@@ -1,0 +1,108 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}{{ title }} - 個人日記{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-journal-text"></i> 日記{{ title }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.title.id_for_label }}" class="form-label">
+                            {{ form.title.label }}
+                        </label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <div class="text-danger">{{ form.title.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.category.id_for_label }}" class="form-label">
+                            {{ form.category.label }}
+                        </label>
+                        {{ form.category }}
+                        <small class="form-text text-muted">
+                            カテゴリを選択してください（タグとは別に分類できます）
+                        </small>
+                        {% if form.category.errors %}
+                            <div class="text-danger">{{ form.category.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.entry_date.id_for_label }}" class="form-label">
+                            {{ form.entry_date.label }}
+                        </label>
+                        {{ form.entry_date }}
+                        {% if form.entry_date.errors %}
+                            <div class="text-danger">{{ form.entry_date.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.wake_up_time.id_for_label }}" class="form-label">
+                                    {{ form.wake_up_time.label }}
+                                </label>
+                                {{ form.wake_up_time }}
+                                <small class="form-text text-muted">例: 07:30</small>
+                                {% if form.wake_up_time.errors %}
+                                    <div class="text-danger">{{ form.wake_up_time.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="{{ form.bed_time.id_for_label }}" class="form-label">
+                                    {{ form.bed_time.label }}
+                                </label>
+                                {{ form.bed_time }}
+                                <small class="form-text text-muted">例: 23:15</small>
+                                {% if form.bed_time.errors %}
+                                    <div class="text-danger">{{ form.bed_time.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.content.id_for_label }}" class="form-label">
+                            {{ form.content.label }}
+                        </label>
+                        {{ form.content }}
+                        {% if form.content.errors %}
+                            <div class="text-danger">{{ form.content.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <label for="{{ form.tags.id_for_label }}" class="form-label">
+                            {{ form.tags.label }}
+                        </label>
+                        {{ form.tags }}
+                        <small class="form-text text-muted">
+                            タグをカンマ区切りで入力してください（例: 仕事, プライベート, 趣味）
+                        </small>
+                        {% if form.tags.errors %}
+                            <div class="text-danger">{{ form.tags.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{% if diary %}{% url 'diary_detail' diary.pk %}{% else %}{% url 'diary_list' %}{% endif %}" 
+                           class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> キャンセル
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> 保存
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

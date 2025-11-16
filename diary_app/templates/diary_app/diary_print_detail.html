@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>日記 印刷用</title>
+    <style>
+        body {
+            font-family: "NotoSansJP", sans-serif;
+            font-size: 12px;
+        }
+        h1 { font-size: 18px; margin-bottom: 4px; }
+        .meta { font-size: 11px; color: #555; margin-bottom: 8px; }
+        .section-title { font-weight: bold; margin-top: 10px; margin-bottom: 4px; }
+        .tags span { border: 1px solid #999; padding: 2px 4px; margin-right: 4px; font-size: 10px; }
+        .content { margin-top: 8px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h1>{{ diary.title }}</h1>
+    <p class="meta">
+        日付: {{ diary.entry_date|date:"Y-m-d" }}
+        {% if diary.category %} / カテゴリ: {{ diary.get_category_display }}{% endif %}<br>
+        作成: {{ diary.created_at|date:"Y-m-d H:i" }}
+        {% if diary.updated_at != diary.created_at %} / 更新: {{ diary.updated_at|date:"Y-m-d H:i" }}{% endif %}<br>
+        ユーザー: {{ user.username }}
+    </p>
+
+    <p class="meta">
+        {% if diary.wake_up_time %}起床: {{ diary.wake_up_time|time:"H:i" }}{% endif %}
+        {% if diary.bed_time %} / 就寝: {{ diary.bed_time|time:"H:i" }}{% endif %}
+        / 睡眠時間: {{ diary.get_sleep_duration_display }}
+    </p>
+
+    {% if diary.get_tags_list %}
+        <div class="section-title">タグ</div>
+        <div class="tags">
+            {% for tag in diary.get_tags_list %}
+                <span>{{ tag }}</span>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="section-title">本文</div>
+    <div class="content">
+        {{ diary.content }}
+    </div>
+</body>
+</html>
+
+

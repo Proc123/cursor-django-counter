@@ -1,0 +1,66 @@
+{% extends 'diary_app/base.html' %}
+
+{% block title %}ユーザー登録 - 個人日記{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="bi bi-person-plus"></i> ユーザー登録</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label for="id_username" class="form-label">ユーザー名</label>
+                        <input type="text" class="form-control" id="id_username" name="username" required>
+                        <small class="form-text text-muted">150文字以下。英数字と @/./+/-/_ のみ使用可能。</small>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password1" class="form-label">パスワード</label>
+                        <input type="password" class="form-control" id="id_password1" name="password1" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_password2" class="form-label">パスワード（確認）</label>
+                        <input type="password" class="form-control" id="id_password2" name="password2" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-person-plus"></i> 登録
+                    </button>
+                </form>
+                <hr>
+                <p class="text-center mb-0">
+                    既にアカウントをお持ちの方は
+                    <a href="{% url 'login' %}">こちらからログイン</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
